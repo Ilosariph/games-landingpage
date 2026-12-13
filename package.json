@@ -4,9 +4,21 @@
   "private": true,
   "type": "module",
   "description": "siwi.li landing page with links to the games and a live multiplayer snake pit",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server/server.js",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "app": "node app/server.mjs",
+    "app:sync": "node app/sync-games.mjs",
+    "app:fonts": "node app/fetch-fonts.mjs",
+    "android:sync": "node node_modules/@capacitor/cli/bin/capacitor sync android",
+    "android:apk": "cd android && ./gradlew assembleDebug"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
   }
 }

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">siwi.li Games</string>
+    <string name="title_activity_main">siwi.li Games</string>
+    <string name="package_name">li.siwi.games</string>
+    <string name="custom_url_scheme">li.siwi.games</string>
+</resources>
