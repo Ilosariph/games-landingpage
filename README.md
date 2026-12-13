@@ -57,7 +57,7 @@ npm test                       # game simulation tests (node --test, no deps)
 
 ```sh
 git submodule update --init   # once, so games/<slug> are checked out
-npm run app:sync              # copy games into app/games/, rewrite font links, regenerate app/sw.js
+npm run app:sync              # copy games into app/games/, patch online mode, regenerate app/sw.js
 npm run app                   # serve → http://localhost:5001
 ```
 
@@ -72,5 +72,6 @@ npm run android:apk            # → android/app/build/outputs/apk/debug/app-deb
 
 Build needs JDK 17+, an Android SDK with platform 37 + build-tools 36 (`ANDROID_HOME` or `android/local.properties`), and Gradle (the wrapper downloads it). Sideload the debug APK: allow "install unknown apps" for the file manager/browser that opens it.
 
-- `app/fetch-fonts.mjs` self-hosts the Google Fonts the games use (DM Mono + Fraunces) into `app/fonts/` — run it once after changing font setup; the output is committed.
-- `app/server.mjs` is a zero-dependency static server, same style as the landing page server. Any static host works (nginx, caddy, `python3 -m http.server`).
+- **Online modes in the bundle:** the app bundle is served without the game servers, so `tools/sync-games.mjs` patches the three multiplayer games' bundle copies: the online panel hides itself while the device is offline, and when running from `localhost` (the APK) the WebSocket + invite links point at the live `*.siwi.li` game servers — online play works from the APK, and rooms are shared with players on the websites. The submodule sources are untouched; any other hosting origin keeps same-origin `/ws` behaviour.
+- `tools/fetch-fonts.mjs` self-hosts the Google Fonts the games use (DM Mono + Fraunces) into `app/fonts/` — run it once after changing font setup; the output is committed.
+- `tools/serve-app.mjs` is a zero-dependency static server, same style as the landing page server. Any static host works (nginx, caddy, `python3 -m http.server`).

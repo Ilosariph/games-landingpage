@@ -525,7 +525,9 @@ function finish(winner) {
 
 // ── Online ──
 
-const wsUrl = () => `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
+const wsUrl = () => (['localhost', '127.0.0.1'].includes(location.hostname)
+  ? 'wss://battleships.siwi.li/ws' // app bundle on localhost (APK): no server here, use the live one
+  : `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
 
 function send(msg) {
   if (online?.ws?.readyState === WebSocket.OPEN) online.ws.send(JSON.stringify(msg));
@@ -739,7 +741,7 @@ function joinRoom(code, saved = tabSeat.get()) {
 }
 
 $('#copyLink').addEventListener('click', async () => {
-  const url = `${location.origin}${location.pathname}?room=${online.code}`;
+  const url = `${(['localhost', '127.0.0.1'].includes(location.hostname) ? 'https://battleships.siwi.li' : location.origin)}${location.pathname}?room=${online.code}`;
   try {
     await navigator.clipboard.writeText(url);
     toast('Invite link copied');

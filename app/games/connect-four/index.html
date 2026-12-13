@@ -37,7 +37,7 @@
       <p class="record" id="record"></p>
     </div>
 
-    <div class="panel">
+    <div class="panel" data-online-panel>
       <h2>vs Player <span class="live"><i></i>online</span></h2>
       <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="nickname" aria-label="Your name">
       <div class="row">
@@ -104,5 +104,18 @@
 <div class="toast" id="toast" hidden></div>
 
 <script type="module" src="js/main.js"></script>
+<script>
+/* Added by tools/sync-games.mjs — online play needs the game servers.
+   Hide the online panel while offline so it can't dead-end on
+   "Cannot reach the server"; it reappears when the network returns. */
+(function () {
+  var panel = document.querySelector('[data-online-panel]');
+  if (!panel) return;
+  function sync() { panel.style.display = navigator.onLine ? '' : 'none'; }
+  addEventListener('online', sync);
+  addEventListener('offline', sync);
+  sync();
+})();
+</script>
 </body>
 </html>

@@ -7,7 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const fontsDir = path.join(here, 'fonts');
+const appDir = path.join(here, '..', 'app');
+const fontsDir = path.join(appDir, 'fonts');
 const filesDir = path.join(fontsDir, 'files');
 
 // Same URL every game loads from <link href="..."> in its index.html.

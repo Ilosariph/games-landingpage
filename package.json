@@ -10,9 +10,9 @@
   "scripts": {
     "start": "node server/server.js",
     "test": "node --test tests/*.test.mjs",
-    "app": "node app/server.mjs",
-    "app:sync": "node app/sync-games.mjs",
-    "app:fonts": "node app/fetch-fonts.mjs",
+    "app": "node tools/serve-app.mjs",
+    "app:sync": "node tools/sync-games.mjs",
+    "app:fonts": "node tools/fetch-fonts.mjs",
     "android:sync": "node node_modules/@capacitor/cli/bin/capacitor sync android",
     "android:apk": "cd android && ./gradlew assembleDebug"
   },
