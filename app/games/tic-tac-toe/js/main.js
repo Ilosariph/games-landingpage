@@ -670,7 +670,7 @@ function joinRoom(code, saved = tabSeat.get()) {
 }
 
 $('#copyLink').addEventListener('click', async () => {
-  const url = `${(['localhost', '127.0.0.1'].includes(location.hostname) ? 'https://tic-tac-toe.siwi.li' : location.origin)}${location.pathname}?room=${online.code}`;
+  const url = ['localhost', '127.0.0.1'].includes(location.hostname) ? `https://tic-tac-toe.siwi.li/?room=${online.code}` : `${location.origin}${location.pathname}?room=${online.code}`;
   try {
     await navigator.clipboard.writeText(url);
     toast('Invite link copied');

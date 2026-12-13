@@ -115,7 +115,7 @@ for (const slug of slugs) {
     js = patchOnce(
       js,
       'const url = `${location.origin}${location.pathname}?room=${online.code}`;',
-      'const url = `${(' + IS_LOCALHOST + ` ? 'https://${canonical}' : location.origin)}\${location.pathname}?room=\${online.code}` + '`;',
+      'const url = ' + IS_LOCALHOST + ' ? `https://' + canonical + '/?room=${online.code}` : `${location.origin}${location.pathname}?room=${online.code}`;',
       `${slug}/js/main.js invite link`,
     );
     await writeFile(mainJs, js);
