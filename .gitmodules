@@ -30,3 +30,7 @@
 	path = games/binoxxo
 	url = ../binoxxo.git
 	branch = main
+[submodule "games/who-is-it"]
+	path = games/who-is-it
+	url = ../who-is-it.git
+	branch = main
