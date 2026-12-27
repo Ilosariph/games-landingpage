@@ -1,3 +1,6 @@
+import { pages as howtoPages } from './howto.js';
+import { createTutorial } from './tutorial.js';
+import { t } from './i18n.js';
 import { aiMove, emptyBoard, isFull, LEVELS, O, play, SIZE, winAt, X } from './tictactoe.js';
 
 const $ = s => document.querySelector(s);
@@ -13,7 +16,7 @@ const tabSeat = {
   del() { try { sessionStorage.removeItem('ttt-online'); } catch { /* storage unavailable */ } },
 };
 const esc = s => String(s).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
-const LEVEL_NAME = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
+const LEVEL_NAME = { easy: t('Easy'), normal: t('Normal'), hard: t('Hard') };
 const MARK = { [X]: 'x', [O]: 'o' };
 const MARK_NAME = { [X]: 'X', [O]: 'O' };
 const AI_DELAY = 500;
@@ -81,7 +84,7 @@ function paintBoard(v) {
     cell.classList.toggle('win', win.has(i));
     const row = Math.floor(i / SIZE) + 1;
     const col = (i % SIZE) + 1;
-    cell.setAttribute('aria-label', `Row ${row}, column ${col}: ${p ? MARK_NAME[p] : 'empty'}`);
+    cell.setAttribute('aria-label', t('Row {row}, column {col}: {mark}', { row, col, mark: p ? MARK_NAME[p] : t('empty') }));
   });
   painted = board.slice();
   boardEl.classList.toggle('over', v.phase === 'over' && !!v.win);
@@ -116,11 +119,11 @@ function vm() {
     let names;
     let score;
     if (mode === 'ai') {
-      names = { [X]: 'You', [O]: `Computer · ${LEVEL_NAME[g.level]}` };
+      names = { [X]: t('You'), [O]: `${t('Computer')} · ${LEVEL_NAME[g.level]}` };
       const r = store.get('ttt-stats', {})[g.level] ?? { w: 0, l: 0 };
       score = { [X]: r.w, [O]: r.l };
     } else {
-      names = { [X]: 'Player X', [O]: 'Player O' };
+      names = { [X]: t('Player X'), [O]: t('Player O') };
       score = settings.localScore;
     }
     return {
@@ -147,7 +150,7 @@ function vm() {
     win: s.win,
     turn: s.phase === 'play' ? (s.myTurn ? s.myPiece : opp) : s.myPiece,
     canPlace: s.myTurn && !online.placing && !s.closed,
-    names: { [s.myPiece]: `${s.me.name} (you)`, [opp]: s.opp ? s.opp.name : 'waiting…' },
+    names: { [s.myPiece]: t('{name} (you)', { name: s.me.name }), [opp]: s.opp ? s.opp.name : t('waiting…') },
     score: s.opp ? { [s.myPiece]: s.me.score, [opp]: s.opp.score } : null,
     moves: s.moves,
     winner: s.winner === 'draw' ? 0 : s.winner === 'me' ? s.myPiece : s.winner === 'opp' ? opp : null,
@@ -168,7 +171,7 @@ function render() {
   const v = vm();
   document.body.dataset.phase = v.phase;
   $('#modeBadge').hidden = false;
-  $('#modeBadge').textContent = mode === 'ai' ? `vs Computer · ${LEVEL_NAME[games.ai.level]}` : mode === 'local' ? 'Two players' : 'Online';
+  $('#modeBadge').textContent = mode === 'ai' ? `${t('vs Computer')} · ${LEVEL_NAME[games.ai.level]}` : mode === 'local' ? t('Two players') : t('Online');
   for (const [id, p] of [['#p1', X], ['#p2', O]]) {
     $(id).querySelector('.name').textContent = v.names[p];
     $(id).querySelector('.score').textContent = v.score ? v.score[p] : '';
@@ -184,32 +187,32 @@ function render() {
 function renderStatus(v) {
   let text = '';
   const s = mode === 'online' ? online.state : null;
-  const name = p => (mode === 'online' && s && p === s.myPiece ? 'You' : v.names[p]);
+  const name = p => (mode === 'online' && s && p === s.myPiece ? t('You') : v.names[p]);
   if (v.phase === 'connecting') {
-    text = online.intent?.t === 'quick' ? 'Looking for an opponent…' : 'Connecting…';
+    text = online.intent?.t === 'quick' ? t('Looking for an opponent…') : t('Connecting…');
   } else if (v.phase === 'wait') {
-    text = online.quick ? 'Looking for an opponent…' : 'Waiting for your opponent. Send them the invite link.';
+    text = online.quick ? t('Looking for an opponent…') : t('Waiting for your opponent. Send them the invite link.');
   } else if (v.phase === 'over') {
-    if (v.winner === 0) text = "Draw: nobody got three in a row.";
-    else if (mode === 'local') text = `${v.names[v.winner]} wins!`;
-    else if (s?.opp?.left && s.winner === 'me') text = `${s.opp.name} left the game. You win!`;
+    if (v.winner === 0) text = t('Draw: nobody got three in a row.');
+    else if (mode === 'local') text = t('{name} wins!', { name: v.names[v.winner] });
+    else if (s?.opp?.left && s.winner === 'me') text = t('{name} left the game. You win!', { name: s.opp.name });
     else if (mode === 'ai' || mode === 'online') {
       const won = mode === 'ai' ? v.winner === ME : s.winner === 'me';
-      text = won ? 'You win!' : mode === 'ai' ? 'The computer wins.' : `${s.opp.name} wins.`;
+      text = won ? t('You win!') : mode === 'ai' ? t('The computer wins.') : t('{name} wins.', { name: s.opp.name });
     }
   } else if (mode === 'local') {
-    text = `${v.names[v.turn]} to move.`;
+    text = t('{name} to move.', { name: v.names[v.turn] });
   } else if (mode === 'ai') {
-    text = v.turn === ME ? (v.moves ? 'Your move.' : 'You go first.') : 'The computer is thinking…';
+    text = v.turn === ME ? (v.moves ? t('Your move.') : t('You go first.')) : t('The computer is thinking…');
   } else if (!s.opp?.connected) {
-    text = `${s.opp.name} disconnected. Waiting for them to come back…`;
+    text = t('{name} disconnected. Waiting for them to come back…', { name: s.opp.name });
   } else if (s.myTurn) {
-    text = v.moves ? 'Your move.' : 'You go first.';
+    text = v.moves ? t('Your move.') : t('You go first.');
   } else {
-    text = v.moves ? `${name(v.turn)} is thinking…` : `${name(v.turn)} goes first.`;
+    text = v.moves ? t('{name} is thinking…', { name: name(v.turn) }) : t('{name} goes first.', { name: name(v.turn) });
   }
-  if (mode === 'online' && !online.connected && v.phase !== 'connecting') text = 'Connection lost. Reconnecting…';
-  if (mode === 'online' && !online.connected && v.phase === 'connecting' && online.retry > 0) text = 'Cannot reach the server. Retrying…';
+  if (mode === 'online' && !online.connected && v.phase !== 'connecting') text = t('Connection lost. Reconnecting…');
+  if (mode === 'online' && !online.connected && v.phase === 'connecting' && online.retry > 0) text = t('Cannot reach the server. Retrying…');
   $('#status').textContent = text;
   $('#status').classList.toggle('alert', v.phase === 'play' && !!v.canPlace && mode !== 'local');
 }
@@ -220,7 +223,7 @@ function renderRoomBar() {
   if (!show) return;
   $('#roomCode').textContent = online.code;
   const opp = online.state?.opp;
-  $('#oppStatus').textContent = !opp ? 'waiting for opponent' : opp.left ? `${opp.name} left` : opp.connected ? `${opp.name} online` : `${opp.name} offline`;
+  $('#oppStatus').textContent = !opp ? t('waiting for opponent') : opp.left ? t('{name} left', { name: opp.name }) : opp.connected ? t('{name} online', { name: opp.name }) : t('{name} offline', { name: opp.name });
   $('#oppStatus').className = `opp-status ${opp?.connected && !opp.left ? 'on' : ''}`;
   $('#copyLink').hidden = !!opp;
 }
@@ -235,23 +238,23 @@ function renderActions(v) {
   const btns = [];
   const add = (act, label, accent = false, disabled = false) => {
     const confirming = confirmAct === act;
-    btns.push(`<button data-act="${act}" class="${accent || confirming ? 'btn-accent' : ''}"${disabled ? ' disabled' : ''}>${confirming ? 'Sure? Click again' : label}</button>`);
+    btns.push(`<button data-act="${act}" class="${accent || confirming ? 'btn-accent' : ''}"${disabled ? ' disabled' : ''}>${confirming ? t('Sure? Click again') : label}</button>`);
   };
   const s = online?.state;
-  if (mode === 'online' && !online.connected && (v.phase !== 'connecting' || online.retry > 0)) add('reconnect', 'Reconnect', true);
+  if (mode === 'online' && !online.connected && (v.phase !== 'connecting' || online.retry > 0)) add('reconnect', t('Reconnect'), true);
   if (mode === 'ai' || mode === 'local') {
     if (v.phase === 'play') {
-      add('undo', 'Undo', false, !canUndo());
-      add('resign', mode === 'ai' ? 'Resign' : 'New game');
+      add('undo', t('Undo'), false, !canUndo());
+      add('resign', mode === 'ai' ? t('Resign') : t('New game'));
     } else {
-      add('again', 'Play again', true);
-      add('menu', 'Menu');
+      add('again', t('Play again'), true);
+      add('menu', t('Menu'));
     }
   } else if (v.phase === 'over') {
-    if (!s.closed) add('rematch', s.me.rematch ? 'Rematch requested…' : s.opp?.rematch ? 'Accept rematch' : 'Rematch', true, s.me.rematch);
-    add('menu', 'Menu');
+    if (!s.closed) add('rematch', s.me.rematch ? t('Rematch requested…') : s.opp?.rematch ? t('Accept rematch') : t('Rematch'), true, s.me.rematch);
+    add('menu', t('Menu'));
   } else {
-    add('leave', v.phase === 'connecting' ? 'Cancel' : v.phase === 'wait' ? 'Leave room' : 'Leave game');
+    add('leave', v.phase === 'connecting' ? t('Cancel') : v.phase === 'wait' ? t('Leave room') : t('Leave game'));
   }
   $('#actions').innerHTML = btns.join('');
 }
@@ -264,32 +267,32 @@ function renderModal(v) {
   let title;
   let cls = 'won';
   if (v.winner === 0) {
-    title = 'Draw';
+    title = t('Draw');
     cls = '';
   } else if (mode === 'local') {
-    title = `${v.names[v.winner]} wins!`;
+    title = t('{name} wins!', { name: v.names[v.winner] });
   } else {
     const won = mode === 'ai' ? v.winner === ME : s.winner === 'me';
-    title = won ? 'You win!' : 'You lose';
+    title = won ? t('You win!') : t('You lose');
     cls = won ? 'won' : 'lost';
   }
   $('#overTitle').textContent = title;
   $('#overTitle').className = `modal-title ${cls}`;
   const lines = [];
   if (mode === 'ai') lines.push(recordText(games.ai.level));
-  else if (v.score) lines.push(`Score ${esc(v.names[X])} ${v.score[X]} – ${v.score[O]} ${esc(v.names[O])}`);
-  if (mode === 'online' && s.opp?.left) lines.push(`${esc(s.opp.name)} left the game.`);
-  else if (mode === 'online' && s.opp?.rematch && !s.me.rematch) lines.push(`${esc(s.opp.name)} wants a rematch.`);
+  else if (v.score) lines.push(`${t('Score')} ${esc(v.names[X])} ${v.score[X]} – ${v.score[O]} ${esc(v.names[O])}`);
+  if (mode === 'online' && s.opp?.left) lines.push(t('{name} left the game.', { name: esc(s.opp.name) }));
+  else if (mode === 'online' && s.opp?.rematch && !s.me.rematch) lines.push(t('{name} wants a rematch.', { name: esc(s.opp.name) }));
   $('#overSub').innerHTML = lines.join('<br>');
   const closed = mode === 'online' && s.closed;
-  $('#againBtn').textContent = mode !== 'online' ? 'Play again' : closed ? 'Menu' : s.me.rematch ? 'Waiting…' : 'Rematch';
+  $('#againBtn').textContent = mode !== 'online' ? t('Play again') : closed ? t('Menu') : s.me.rematch ? t('Waiting…') : t('Rematch');
   $('#againBtn').disabled = mode === 'online' && !closed && s.me.rematch;
 }
 
 function recordText(level) {
   const r = store.get('ttt-stats', {})[level];
-  if (!r) return `No games vs ${LEVEL_NAME[level]} yet.`;
-  return `Record vs ${LEVEL_NAME[level]}: ${r.w}W – ${r.l}L – ${r.d}D`;
+  if (!r) return t('No games vs {level} yet.', { level: LEVEL_NAME[level] });
+  return t('Record vs {level}: {w}W – {l}L – {d}D', { level: LEVEL_NAME[level], w: r.w, l: r.l, d: r.d });
 }
 
 function renderMenu() {
@@ -302,12 +305,12 @@ function renderMenu() {
   if (document.activeElement !== $('#nameInput')) $('#nameInput').value = settings.name;
   $('#record').textContent = recordText(settings.level);
   const resume = [];
-  if (games.ai?.phase === 'play') resume.push(`<button class="btn-accent wide" data-resume="ai">Continue vs Computer (${LEVEL_NAME[games.ai.level]})</button>`);
-  if (games.local?.phase === 'play') resume.push(`<button class="wide" data-resume="local">Continue two-player game</button>`);
-  if (online) resume.push(`<button class="btn-accent wide" data-resume="online">Back to online game${online.code ? ` · ${online.code}` : ''}</button>`);
+  if (games.ai?.phase === 'play') resume.push(`<button class="btn-accent wide" data-resume="ai">${t('Continue vs Computer ({level})', { level: LEVEL_NAME[games.ai.level] })}</button>`);
+  if (games.local?.phase === 'play') resume.push(`<button class="wide" data-resume="local">${t('Continue two-player game')}</button>`);
+  if (online) resume.push(`<button class="btn-accent wide" data-resume="online">${t('Back to online game')}${online.code ? ` · ${online.code}` : ''}</button>`);
   else {
     const saved = store.get('ttt-online', null);
-    if (saved) resume.push(`<button class="wide" data-resume="rejoin">Rejoin room ${esc(saved.code)}</button>`);
+    if (saved) resume.push(`<button class="wide" data-resume="rejoin">${t('Rejoin room {code}', { code: esc(saved.code) })}</button>`);
   }
   $('#resume').innerHTML = resume.join('');
 }
@@ -527,10 +530,10 @@ function onServer(m) {
     if (m.gone || m.fatal) {
       const msg = m.msg;
       leaveOnline(!m.fatal);
-      showOnlineError(msg);
+      showOnlineError(t(msg));
       return;
     }
-    toast(m.msg);
+    toast(t(m.msg));
   }
   if (mode === 'online') render();
 }
@@ -644,7 +647,7 @@ $('#joinForm').addEventListener('submit', e => {
   e.preventDefault();
   const code = $('#codeInput').value.trim().toUpperCase();
   if (code.length !== 4) {
-    showOnlineError('Room codes have 4 characters.');
+    showOnlineError(t('Room codes have 4 characters.'));
     return;
   }
   joinRoom(code);
@@ -673,7 +676,7 @@ $('#copyLink').addEventListener('click', async () => {
   const url = ['localhost', '127.0.0.1'].includes(location.hostname) ? `https://tic-tac-toe.siwi.li/?room=${online.code}` : `${location.origin}${location.pathname}?room=${online.code}`;
   try {
     await navigator.clipboard.writeText(url);
-    toast('Invite link copied');
+    toast(t('Invite link copied'));
   } catch {
     toast(url);
   }
@@ -736,3 +739,7 @@ if (roomParam.length === 4) {
 } else {
   render();
 }
+
+// ── How to play ──
+const tutorial = createTutorial({ pages: howtoPages, button: $('#helpBtn') });
+$('#howtoBtn').addEventListener('click', () => tutorial.open());

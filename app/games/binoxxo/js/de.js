@@ -1,0 +1,52 @@
+// German strings (Swiss spelling, no ß), keyed by the English text. See i18n.js.
+// Kept in English (names, identical words): `keep`.
+export const keep = ["Binoxxo", "X", "O"];
+
+export default {
+  // Page
+  "Difficulty": "Schwierigkeit",
+  "Empty cells left": "Verbleibende leere Zellen",
+  "Grid size": "Gittergrösse",
+  "seed": "Seed",
+  "Time": "Zeit",
+  "Click cycles X → O → empty, right-click backwards · <kbd>←↑→↓</kbd> move · <kbd>X</kbd> <kbd>O</kbd> place · <kbd>⌫</kbd> clear · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>?</kbd> how to play": "Klick wechselt X → O → leer, Rechtsklick rückwärts · <kbd>←↑→↓</kbd> bewegen · <kbd>X</kbd> <kbd>O</kbd> setzen · <kbd>⌫</kbd> löschen · <kbd>Ctrl</kbd>+<kbd>Z</kbd> rückgängig · <kbd>H</kbd> Tipp · <kbd>?</kbd> Spielanleitung",
+  "Fill the grid with X and O — no three in a row, equal counts, no identical lines.": "Füll das Gitter mit X und O — nie drei in einer Reihe, gleich viele, keine identischen Linien.",
+  "Easy": "Leicht",
+  "Hard": "Schwer",
+  "Highlight rule breaks": "Regelverstösse hervorheben",
+  "Hint": "Tipp",
+  "New": "Neu",
+  "Normal": "Normal",
+  "Retry": "Nochmals",
+  "Show timer": "Zeit anzeigen",
+  "Undo": "Rückgängig",
+  // Game
+  "1 hint": "1 Tipp",
+  "best {time}": "Bestzeit {time}",
+  "Binoxxo grid": "Binoxxo-Gitter",
+  "empty": "leer",
+  "full, but something breaks a rule": "voll, aber etwas verstösst gegen eine Regel",
+  "(given)": "(vorgegeben)",
+  "new best!": "neue Bestzeit!",
+  "{n} hints": "{n} Tipps",
+  "resumed": "fortgesetzt",
+  "row {r} column {c}: {v}": "Zeile {r} Spalte {c}: {v}",
+  "Solved!": "Gelöst!",
+  "tap: X → O → empty": "tippen: X → O → leer",
+  "that one was wrong": "die war falsch",
+  "this one follows from the rules": "diese folgt aus den Regeln",
+  // How to play
+  "3 X and 3 O per line": "3 X und 3 O pro Linie",
+  "<b>Click</b> a cell to cycle X → O → empty, <b>right-click</b> to go backwards. Grey cells are given. Every puzzle has exactly <b>one solution</b> and can be solved <b>without guessing</b>.": "<b>Klick</b> auf eine Zelle wechselt X → O → leer, <b>Rechtsklick</b> geht rückwärts. Graue Zellen sind vorgegeben. Jedes Rätsel hat genau <b>eine Lösung</b> und lässt sich <b>ohne Raten</b> lösen.",
+  "Can't copy the row above": "Darf die Zeile oben nicht kopieren",
+  "Every row and every column holds <b>as many X as O</b> – three of each on a 6×6 grid. Once a line has all its X, the rest are O.": "Jede Zeile und jede Spalte enthält <b>gleich viele X wie O</b> – auf einem 6×6-Gitter je drei. Hat eine Linie alle ihre X, sind die restlichen O.",
+  "Fill every cell with <b>X</b> or <b>O</b>. Never more than <b>two equal symbols</b> next to each other – in a row or a column. So a pair gets the other symbol on both ends, and so does a gap between two equal ones.": "Füll jede Zelle mit <b>X</b> oder <b>O</b>. Nie mehr als <b>zwei gleiche Zeichen</b> nebeneinander – in Zeile oder Spalte. Ein Paar bekommt also an beiden Enden das andere Zeichen, ebenso eine Lücke zwischen zwei gleichen.",
+  "Half and half": "Halb und halb",
+  "<kbd>←↑→↓</kbd> move, <kbd>X</kbd> <kbd>O</kbd> place, <kbd>⌫</kbd> clears, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo, <kbd>H</kbd> hint. In the ⚙ menu, <b>Highlight rule breaks</b> marks mistakes red. Pick 6×6, 8×8 or 10×10 and Easy to Hard; the <b>seed</b> replays a puzzle.": "<kbd>←↑→↓</kbd> bewegen, <kbd>X</kbd> <kbd>O</kbd> setzen, <kbd>⌫</kbd> löscht, <kbd>Ctrl</kbd>+<kbd>Z</kbd> rückgängig, <kbd>H</kbd> Tipp. Im ⚙-Menü markiert <b>Regelverstösse hervorheben</b> Fehler rot. Wähle 6×6, 8×8 oder 10×10 und Leicht bis Schwer; der <b>Seed</b> spielt ein Rätsel nochmals.",
+  "Keys & help": "Tasten & Hilfe",
+  "Never three in a row": "Nie drei in einer Reihe",
+  "No twins": "Keine Zwillinge",
+  "No two rows are identical, and no two columns are. If a line could only be finished like another one, it must go the other way.": "Keine zwei Zeilen sind gleich, und keine zwei Spalten. Liesse sich eine Linie nur wie eine andere fertigstellen, muss sie andersherum gehen.",
+  "Pairs and gaps force the other symbol": "Paare und Lücken erzwingen das andere Zeichen",
+  "Solve it": "Lös es",
+};

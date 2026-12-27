@@ -1,3 +1,6 @@
+import { pages as howtoPages } from './howto.js';
+import { createTutorial } from './tutorial.js';
+import { t } from './i18n.js';
 import { DIFFICULTIES, EMPTY, SIZES, O, X, conflicts, generate, isFull, isSolved, nextDeduction, randomSeed } from './binoxxo.js';
 
 const $ = s => document.querySelector(s);
@@ -95,10 +98,10 @@ function loadGame(saved = null) {
   $('#diffSelect').value = difficulty;
   $('#sizeSelect').value = size;
   $('#seedInput').value = puzzle.seed;
-  $('#seedDisplay').innerHTML = `seed: <code></code> &middot; ${size}×${size} &middot; ${$('#diffSelect').selectedOptions[0].text}`;
+  $('#seedDisplay').innerHTML = `${t('seed')}: <code></code> &middot; ${size}×${size} &middot; ${$('#diffSelect').selectedOptions[0].text}`;
   $('#seedDisplay code').textContent = puzzle.seed;
   $('#timerDisplay').textContent = formatTime(resumeAt);
-  $('#noteDisplay').textContent = saved ? 'resumed' : 'tap: X → O → empty';
+  $('#noteDisplay').textContent = saved ? t('resumed') : t('tap: X → O → empty');
   renderBoard();
   if (saved) startTimer();
   else store.set('game', '');
@@ -121,7 +124,7 @@ function renderBoard() {
   el.style.setProperty('--cols', puzzle.size);
   el.tabIndex = 0;
   el.setAttribute('role', 'grid');
-  el.setAttribute('aria-label', 'Binoxxo grid');
+  el.setAttribute('aria-label', t('Binoxxo grid'));
   cellEls = Array.from(cells, (_, i) => {
     const c = document.createElement('button');
     c.className = 'cell';
@@ -158,7 +161,7 @@ function paint() {
     c.classList.toggle('o', v === O);
     c.classList.toggle('bad', bad.has(i));
     c.classList.toggle('cursor', i === cursor);
-    c.setAttribute('aria-label', `row ${Math.floor(i / puzzle.size) + 1} column ${i % puzzle.size + 1}: ${SYM[v] || 'empty'}${puzzle.givens[i] ? ' (given)' : ''}`);
+    c.setAttribute('aria-label', t('row {r} column {c}: {v}', { r: Math.floor(i / puzzle.size) + 1, c: (i % puzzle.size) + 1, v: SYM[v] || t('empty') }) + (puzzle.givens[i] ? ` ${t('(given)')}` : ''));
   });
   $('#leftDisplay').textContent = cells.filter(v => !v).length;
   $('#undoBtn').disabled = !history.length || status === 'won';
@@ -178,7 +181,7 @@ function set(i, v, { record = true } = {}) {
   c.classList.remove('pop', 'hinted');
   if (v) { void c.offsetWidth; c.classList.add('pop'); }
   if (isSolved(cells, puzzle.size)) win();
-  else if (isFull(cells)) $('#noteDisplay').textContent = 'full, but something breaks a rule';
+  else if (isFull(cells)) $('#noteDisplay').textContent = t('full, but something breaks a rule');
 }
 
 const NEXT = { [EMPTY]: X, [X]: O, [O]: EMPTY };
@@ -198,11 +201,11 @@ function undo() {
 function hint() {
   if (status === 'won') return;
   let i = cells.findIndex((v, k) => v && v !== puzzle.solution[k]);
-  let note = 'that one was wrong';
+  let note = t('that one was wrong');
   if (i < 0) {
     i = nextDeduction(cells, puzzle.size);
     if (i < 0) i = cells.findIndex(v => !v);
-    note = 'this one follows from the rules';
+    note = t('this one follows from the rules');
   }
   if (i < 0) return;
   hints++;
@@ -244,18 +247,18 @@ function win() {
   const sec = elapsed();
   let extra;
   if (hints) {
-    extra = ` · ${hints} hint${hints > 1 ? 's' : ''}`;
+    extra = ` · ${hints > 1 ? t('{n} hints', { n: hints }) : t('1 hint')}`;
   } else {
     const key = `best:${puzzle.size}:${puzzle.difficulty}`;
     const best = parseFloat(store.get(key));
     if (!(best <= sec)) {
       store.set(key, sec);
-      extra = Number.isFinite(best) ? ' · new best!' : '';
+      extra = Number.isFinite(best) ? ` · ${t('new best!')}` : '';
     } else {
-      extra = ` · best ${formatTime(best)}`;
+      extra = ` · ${t('best {time}', { time: formatTime(best) })}`;
     }
   }
-  $('#winBanner').innerHTML = `Solved!<small>${formatTime(sec)}${extra}</small>`;
+  $('#winBanner').innerHTML = `${t('Solved!')}<small>${formatTime(sec)}${extra}</small>`;
   $('#winBanner').classList.add('show');
   launchConfetti();
 }
@@ -338,3 +341,7 @@ try {
 } catch {
   loadGame();
 }
+
+// ── How to play ──
+const tutorial = createTutorial({ pages: howtoPages, button: $('#helpBtn') });
+$('#howtoBtn').addEventListener('click', () => tutorial.open());

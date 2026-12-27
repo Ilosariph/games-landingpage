@@ -12,8 +12,10 @@
 <canvas id="confetti-canvas"></canvas>
 
 <div class="top-bar">
-  <h1>Soli<span>taire</span></h1>
+  <h1 data-i18n-skip>Soli<span>taire</span></h1>
   <div class="timer-info">
+    <button class="icon-btn" id="helpBtn" title="How to play (?)" aria-label="How to play">?</button>
+    <button class="icon-btn lang-btn" id="langToggle" title="Auf Deutsch wechseln" data-i18n-skip>DE</button>
     <button id="darkToggle" class="icon-btn" title="Toggle dark mode">&#9790;</button>
   </div>
 </div>
@@ -46,7 +48,7 @@
   </div>
 </div>
 
-<p class="help">Drag cards, or tap one to send it to the best spot. <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>D</kbd> draw</p>
+<p class="help" data-i18n>Drag cards, or tap one to send it to the best spot. <kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>D</kbd> draw · <kbd>?</kbd> how to play</p>
 
 <script type="module" src="js/main.js"></script>
 </body>

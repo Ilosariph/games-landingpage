@@ -1,3 +1,6 @@
+import { pages as howtoPages } from './howto.js';
+import { createTutorial } from './tutorial.js';
+import { t } from './i18n.js';
 import {
   applyMove, bestMove, canAutoFinish, canPlace, deal, draw, finishMove, FOUNDATIONS, hint,
   isRed, isWon, movable, pile, randomSeed, RANKS, rankOf, SUITS, suitOf, TABLEAU,
@@ -154,7 +157,7 @@ function render(lift = []) {
     el.dataset.z = z;
     el.style.transform = t;
   });
-  $('#movesDisplay').textContent = `${game.moves} move${game.moves === 1 ? '' : 's'}`;
+  $('#movesDisplay').textContent = game.moves === 1 ? t('1 move') : t('{n} moves', { n: game.moves });
   $('#undoBtn').disabled = !game.history.length || game.status === 'finishing' || game.status === 'won';
   $('#hintBtn').disabled = game.status === 'finishing' || game.status === 'won';
 }
@@ -185,7 +188,7 @@ function newGame(seed, drawCount) {
 }
 
 function showSeed() {
-  $('#seedDisplay').innerHTML = `seed <code>${escapeHtml(game.seed)}</code> · draw ${game.drawCount}`;
+  $('#seedDisplay').innerHTML = `${t('seed')} <code>${escapeHtml(game.seed)}</code> · ${t('draw {n}', { n: game.drawCount })}`;
 }
 
 const escapeHtml = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -257,7 +260,7 @@ function win() {
   render();
   store.del('save');
   const banner = $('#winBanner');
-  banner.innerHTML = `Solved!<small>${formatTime(game.elapsed)} · ${game.moves} moves</small>`;
+  banner.innerHTML = `${t('Solved!')}<small>${formatTime(game.elapsed)} · ${t('{n} moves', { n: game.moves })}</small>`;
   banner.hidden = false;
   confetti();
 }
@@ -505,3 +508,6 @@ function confetti() {
 
 buildBoard();
 if (!restore()) loadFromControls();
+
+// ── How to play ──
+const tutorial = createTutorial({ pages: howtoPages, button: $('#helpBtn') });

@@ -27,6 +27,9 @@
   --ttt-x: #d8443a;
   --ttt-o: #2f5ec4;
   --bx: #7a4bb0;
+  --wii: #a8457e;
+  --jass: #5f7a1f;
+  --jass-felt: #e6ead8;
   --shadow: 0 1px 2px rgba(40, 30, 10, 0.06), 0 8px 28px rgba(40, 30, 10, 0.08);
   --radius: 14px;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -60,6 +63,9 @@
     --ttt-x: #e0554a;
     --ttt-o: #5a85e0;
     --bx: #a77ddb;
+    --wii: #d06aa3;
+    --jass: #9ab84a;
+    --jass-felt: #23271a;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px rgba(0, 0, 0, 0.35);
     color-scheme: dark;
   }
@@ -88,6 +94,9 @@
   --ttt-x: #e0554a;
   --ttt-o: #5a85e0;
   --bx: #a77ddb;
+  --wii: #d06aa3;
+  --jass: #9ab84a;
+  --jass-felt: #23271a;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
@@ -124,6 +133,22 @@ a { color: inherit; }
   text-decoration: none;
 }
 .wordmark span { color: var(--nono); }
+
+.lang-btn {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: background 0.15s, color 0.15s;
+}
+.lang-btn:hover { background: var(--surface); color: var(--ink); }
+.header-right { display: flex; align-items: center; gap: 6px; }
 
 /* online/offline status pill */
 .pill {
@@ -182,6 +207,8 @@ main { max-width: 1160px; margin: 0 auto; }
 .card-tic-tac-toe { --accent: var(--ttt); }
 .card-solitaire { --accent: var(--sol); }
 .card-binoxxo { --accent: var(--bx); }
+.card-who-is-it { --accent: var(--wii); }
+.card-schieber { --accent: var(--jass); }
 .card:hover { transform: translateY(-3px); border-color: var(--accent); }
 .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .card h2 { font-family: var(--serif); font-size: 1.55rem; line-height: 1.1; letter-spacing: -0.01em; }
@@ -341,6 +368,98 @@ main { max-width: 1160px; margin: 0 auto; }
 }
 .thumb.bx span.g { color: var(--ink); background: color-mix(in srgb, var(--bx) 8%, var(--surface)); }
 .card:hover .thumb.bx span.last { animation: pop 0.35s ease both; }
+
+.thumb.wii {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 8px;
+  background: color-mix(in srgb, var(--wii) 16%, var(--surface));
+}
+.thumb.wii span {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--surface);
+  transform-origin: 50% 100%;
+}
+/* head + shoulders; hair colour per tile */
+.thumb.wii span::before {
+  content: "";
+  position: absolute;
+  left: 30%;
+  top: 22%;
+  width: 40%;
+  height: 46%;
+  border-radius: 50%;
+  background: #e2b089;
+  box-shadow: 0 -3px 0 0 var(--hair, #2b2522);
+}
+.thumb.wii span::after {
+  content: "";
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: -30%;
+  height: 50%;
+  border-radius: 50%;
+  background: var(--wii);
+}
+.thumb.wii .h1 { --hair: #c4532c; }
+.thumb.wii .h2 { --hair: #e3be5f; }
+.thumb.wii .h3 { --hair: #7a4a2a; }
+.thumb.wii .h4 { --hair: #bdb7ae; }
+.thumb.wii span.d { background: color-mix(in srgb, var(--wii) 8%, var(--surface)); }
+.thumb.wii span.d::before, .thumb.wii span.d::after { opacity: 0.18; filter: grayscale(1); }
+.thumb.wii span.s { box-shadow: inset 0 0 0 2px var(--wii); }
+.card:hover .thumb.wii span.last { animation: wiiflip 0.45s ease both; }
+@keyframes wiiflip { 60% { transform: scaleY(0.15); } 100% { transform: scaleY(0.15); opacity: 0.35; } }
+
+.thumb.jass { display: block; position: relative; background: var(--jass-felt); }
+/* four fanned Swiss cards, each with a suit-coloured pip */
+.thumb.jass span {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 30px;
+  height: 45px;
+  margin: -18px 0 0 -15px;
+  border-radius: 4px;
+  background: #fffdf8;
+  border: 1px solid #d8cfbf;
+  box-shadow: 0 1px 3px rgba(40, 30, 10, 0.18);
+  transform-origin: 50% 150%;
+  transform: rotate(var(--r));
+  transition: transform 0.3s ease;
+}
+.thumb.jass span::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--pip);
+}
+.thumb.jass span::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pip);
+}
+.thumb.jass .e { --r: -21deg; --pip: #b07a3a; }
+.thumb.jass .s { --r: -7deg; --pip: #e9b22c; }
+.thumb.jass .sch { --r: 7deg; --pip: #2c2826; }
+.thumb.jass .sch::before { border-radius: 3px 3px 50% 50%; background: linear-gradient(#c8372d 0 40%, #e9b22c 40% 60%, #c8372d 60%); }
+.thumb.jass .r { --r: 21deg; --pip: #c8372d; }
+.card:hover .thumb.jass span { transform: rotate(calc(var(--r) * 1.25)); }
+.card:hover .thumb.jass .r { transform: rotate(calc(var(--r) * 1.25)) translateY(-8px); }
 
 .thumb.sol { display: block; position: relative; background: var(--sol-felt); }
 .thumb.sol span {

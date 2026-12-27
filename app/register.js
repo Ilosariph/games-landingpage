@@ -1,16 +1,18 @@
 // Service-worker registration + online/offline status pill for the hub page.
 // In the Capacitor APK there is no service worker (assets ship inside the APK);
 // registration is simply skipped for non-http(s) origins.
+import { t } from './js/i18n.js';
+
 const pill = document.getElementById('netStatus');
 
 function setStatus() {
   if (!pill) return;
   const on = navigator.onLine;
   pill.classList.toggle('offline', !on);
-  pill.querySelector('b').textContent = on ? 'online' : 'offline';
-  pill.title = on
+  pill.querySelector('b').textContent = t(on ? 'online' : 'offline');
+  pill.title = t(on
     ? 'Connected — everything is saved for offline play.'
-    : 'No network — the games still work.';
+    : 'No network — the games still work.');
 }
 
 addEventListener('online', setStatus);

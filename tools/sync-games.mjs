@@ -6,8 +6,8 @@
 // 1. games/<slug>/public/*  →  app/games/<slug>/   (copy)
 // 2. In each copied index.html, the Google-Fonts <link>s are rewritten to the
 //    self-hosted app/fonts/fonts.css (see fetch-fonts.mjs), so games work offline.
-// 3. Online-mode patches for the three games with WebSocket multiplayer
-//    (battleships, connect-four, tic-tac-toe) — bundle copies only, the
+// 3. Online-mode patches for the games with WebSocket multiplayer
+//    (see ONLINE_GAMES) — bundle copies only, the
 //    submodule sources stay untouched:
 //    a. the "vs Player / online" panel gets a data-online-panel marker plus a
 //       tiny script that hides it while navigator.onLine is false (online play
@@ -32,11 +32,23 @@ const gamesDir = path.join(repo, 'games');
 const appDir = path.join(repo, 'app');
 const bundleGames = path.join(appDir, 'games');
 
-// slug → live game server (used when the bundle runs from localhost, i.e. in the APK)
+// slug → live game server (used when the bundle runs from localhost, i.e. in the APK),
+// the heading that starts the online panel, the file holding the WebSocket code
+// and the invite-link expression to rewrite.
+const INVITE_MAIN = {
+  find: 'const url = `${location.origin}${location.pathname}?room=${online.code}`;',
+  repl: (host) => 'const url = ' + IS_LOCALHOST + ' ? `https://' + host + '/?room=${online.code}` : `${location.origin}${location.pathname}?room=${online.code}`;',
+};
+const INVITE_API = {
+  find: "inviteUrl: () => `${location.origin}${location.pathname}?room=${api.s?.code ?? ''}`,",
+  repl: (host) => 'inviteUrl: () => (' + IS_LOCALHOST + ' ? `https://' + host + "/` : `${location.origin}${location.pathname}`) + `?room=${api.s?.code ?? ''}`,",
+};
 const ONLINE_GAMES = {
-  battleships: 'battleships.siwi.li',
-  'connect-four': 'connect-four.siwi.li',
-  'tic-tac-toe': 'tic-tac-toe.siwi.li',
+  battleships: { host: 'battleships.siwi.li', panel: 'vs Player', js: 'main.js', invite: INVITE_MAIN },
+  'connect-four': { host: 'connect-four.siwi.li', panel: 'vs Player', js: 'main.js', invite: INVITE_MAIN },
+  'tic-tac-toe': { host: 'tic-tac-toe.siwi.li', panel: 'vs Player', js: 'main.js', invite: INVITE_MAIN },
+  'who-is-it': { host: 'who-is-it.siwi.li', panel: 'vs Player', js: 'online.js', invite: INVITE_API },
+  schieber: { host: 'schieber.siwi.li', panel: 'Online table', js: 'online.js', invite: INVITE_API },
 };
 
 // Patch helper: `find` must occur exactly once in `text`.
@@ -76,7 +88,8 @@ await mkdir(bundleGames, { recursive: true });
 for (const slug of slugs) {
   const dst = path.join(bundleGames, slug);
   await cp(path.join(gamesDir, slug, 'public'), dst, { recursive: true });
-  const canonical = ONLINE_GAMES[slug];
+  const online = ONLINE_GAMES[slug];
+  const canonical = online?.host;
 
   // ── 2. rewrite font links → self-hosted ────────────────────────────────────
   const idx = path.join(dst, 'index.html');
@@ -92,8 +105,8 @@ for (const slug of slugs) {
   if (canonical) {
     html = patchOnce(
       html,
-      '<div class="panel">\n      <h2>vs Player',
-      '<div class="panel" data-online-panel>\n      <h2>vs Player',
+      `<div class="panel">\n      <h2>${online.panel}`,
+      `<div class="panel" data-online-panel>\n      <h2>${online.panel}`,
       `${slug}/index.html online panel`,
     );
     html = patchOnce(html, '</body>', OFFLINE_SCRIPT + '\n</body>', `${slug}/index.html </body>`);
@@ -102,7 +115,7 @@ for (const slug of slugs) {
 
   // ── 3b. point online mode at the live server when running from localhost ──
   if (canonical) {
-    const mainJs = path.join(dst, 'js', 'main.js');
+    const mainJs = path.join(dst, 'js', online.js);
     let js = await readFile(mainJs, 'utf8');
     js = patchOnce(
       js,
@@ -110,14 +123,9 @@ for (const slug of slugs) {
       'const wsUrl = () => (' + IS_LOCALHOST + "\n"
         + `  ? 'wss://${canonical}/ws' // app bundle on localhost (APK): no server here, use the live one\n`
         + '  : `${location.protocol === \'https:\' ? \'wss\' : \'ws\'}://${location.host}/ws`);',
-      `${slug}/js/main.js wsUrl`,
+      `${slug}/js/${online.js} wsUrl`,
     );
-    js = patchOnce(
-      js,
-      'const url = `${location.origin}${location.pathname}?room=${online.code}`;',
-      'const url = ' + IS_LOCALHOST + ' ? `https://' + canonical + '/?room=${online.code}` : `${location.origin}${location.pathname}?room=${online.code}`;',
-      `${slug}/js/main.js invite link`,
-    );
+    js = patchOnce(js, online.invite.find, online.invite.repl(canonical), `${slug}/js/${online.js} invite link`);
     await writeFile(mainJs, js);
   }
   console.log('synced', slug, canonical ? '(online mode → ' + canonical + ')' : '');
