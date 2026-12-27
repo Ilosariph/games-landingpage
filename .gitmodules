@@ -34,3 +34,7 @@
 	path = games/who-is-it
 	url = ../who-is-it.git
 	branch = main
+[submodule "games/schieber"]
+	path = games/schieber
+	url = ../schieber.git
+	branch = main
