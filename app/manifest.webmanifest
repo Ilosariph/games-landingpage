@@ -1,0 +1,16 @@
+{
+  "name": "siwi.li Games",
+  "short_name": "Games",
+  "description": "Eight ad-free puzzle games — Nonogram, Sudoku, Minesweeper, Battleships, Connect Four, Tic-Tac-Toe, Solitaire and Binoxxo — bundled for offline play.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f1ea",
+  "theme_color": "#f4f1ea",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
