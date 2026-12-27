@@ -1,5 +1,7 @@
 // Snake pit client: renders server snapshots (interpolated) and sends steering input.
 
+import { t } from "./i18n.js";
+
 const $ = (s) => document.querySelector(s);
 const arena = $("#arena");
 const canvas = $("#view");
@@ -48,7 +50,7 @@ try {
 
 function connect() {
   statusEl.hidden = false;
-  statusEl.textContent = "Connecting…";
+  statusEl.textContent = t("Connecting…");
   playBtn.disabled = true;
   const proto = location.protocol === "https:" ? "wss" : "ws";
   ws = new WebSocket(`${proto}://${location.host}/ws`);
@@ -78,9 +80,9 @@ function connect() {
     meId = 0;
     joining = false;
     prev = cur = null;
-    showMenu("Join the pit", "Lost connection — reconnecting…");
+    showMenu(t("Join the pit"), t("Lost connection — reconnecting…"));
     statusEl.hidden = false;
-    statusEl.textContent = "Reconnecting…";
+    statusEl.textContent = t("Reconnecting…");
     playBtn.disabled = true;
     setTimeout(connect, retry);
     retry = Math.min(retry * 2, 8000);
@@ -139,16 +141,16 @@ function onSnapshot(m) {
   statsEl.hidden = !me;
   if (me) {
     const rank = m.lb.findIndex(([id]) => id === meId) + 1;
-    statsEl.innerHTML = `length <b>${me.score}</b>${rank ? ` · rank #${rank}` : ""}`;
+    statsEl.innerHTML = `${t("length")} <b>${me.score}</b>${rank ? ` · ${t("rank #{n}", { n: rank })}` : ""}`;
   }
 }
 
 function onDeath(m) {
   meId = 0;
   input.b = false;
-  const how = m.killer ? `Ran into <b>${escapeHtml(m.killer)}</b>.` : "Hit the wall.";
-  showMenu("You died", `${how} Final length ${m.score}.`, true);
-  playBtn.textContent = "Play again";
+  const how = m.killer ? t("Ran into <b>{name}</b>.", { name: escapeHtml(m.killer) }) : t("Hit the wall.");
+  showMenu(t("You died"), `${how} ${t("Final length {n}.", { n: m.score })}`, true);
+  playBtn.textContent = t("Play again");
 }
 
 function escapeHtml(s) {

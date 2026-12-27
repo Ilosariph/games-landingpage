@@ -26,12 +26,13 @@
     <a href="https://who-is-it.siwi.li">Who is it</a>
     <a href="https://schieber.siwi.li">Schieber</a>
     <a href="#pit">Snake pit</a>
+    <button type="button" class="lang-btn" id="langToggle" title="Auf Deutsch wechseln" data-i18n-skip>DE</button>
   </nav>
 </header>
 
 <main>
   <section class="intro">
-    <h1>Little games,<br>no ads.</h1>
+    <h1 data-i18n>Little games,<br>no ads.</h1>
     <p>Puzzles that run in your browser — no accounts, no tracking, nothing between you and the grid. And a snake pit, for when you'd rather bite someone.</p>
   </section>
 
@@ -166,7 +167,7 @@
         <h2 id="pit-title">Snake pit</h2>
         <p>Live multiplayer — everyone on this page shares one arena. Eat glowing dots, grow, and make others crash into you.</p>
       </div>
-      <span class="online" id="online"><i></i><b id="onlineCount">–</b> playing</span>
+      <span class="online" id="online" data-i18n><i></i><b id="onlineCount">–</b> playing</span>
     </div>
 
     <div class="arena" id="arena">
@@ -189,7 +190,7 @@
           <input id="name" maxlength="16" placeholder="Your name" aria-label="Your name" enterkeyhint="go">
           <button type="submit" id="playBtn">Play</button>
         </div>
-        <p class="help">Steer with the mouse or a finger. Hold click, <kbd>Space</kbd> or a second finger to boost.</p>
+        <p class="help" data-i18n>Steer with the mouse or a finger. Hold click, <kbd>Space</kbd> or a second finger to boost.</p>
       </form>
 
       <div class="status" id="status">Connecting…</div>
@@ -201,6 +202,7 @@
   <span>Made for fun by Simon. No cookies, no analytics.</span>
 </footer>
 
+<script type="module" src="js/lang.js"></script>
 <script type="module" src="js/slither.js"></script>
 </body>
 </html>

@@ -142,6 +142,20 @@ a { color: inherit; }
   transition: background 0.15s, color 0.15s;
 }
 .site-header nav a:hover { background: var(--surface); color: var(--ink); }
+.lang-btn {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  padding: 6px 12px;
+  border-radius: 999px;
+  transition: background 0.15s, color 0.15s;
+}
+.lang-btn:hover { background: var(--surface); color: var(--ink); }
 
 main { max-width: 1160px; margin: 0 auto; }
 
